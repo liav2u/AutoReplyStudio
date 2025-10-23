@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  businessType String
+  brandColor   String?
+  logoUrl      String?
+  signature    String?
+  locale       String   @default("he")
+  tonePreset   String   @default("Warm & Friendly")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  messages Message[]
+  quotes   Quote[]
+  rules    AutoRule[]
+  clients  Client[]
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String?
+  email     String?
+  instagram String?
+  notes     String?
+  tags      String?
+  createdAt DateTime @default(now())
+
+  // הוספות חשובות:
+  messages Message[]
+  quotes   Quote[]
+}
+
+model Message {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId    String?
+  client      Client?  @relation(fields: [clientId], references: [id])
+  clientName  String
+  channel     String // whatsapp|instagram|web
+  messageText String
+  replyText   String?
+  autoRuleId  String?
+  status      String   @default("new") // new|replied|waiting|closed
+  createdAt   DateTime @default(now())
+}
+
+model Quote {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId   String?
+  client     Client?  @relation(fields: [clientId], references: [id])
+  clientName String
+  title      String
+  items      Json
+  subtotal   Float
+  discount   Float    @default(0)
+  tax        Float    @default(0)
+  total      Float
+  status     String   @default("draft") // draft|sent|accepted|rejected
+  pdfUrl     String?
+  createdAt  DateTime @default(now())
+}
+
+model AutoRule {
+  id            String  @id @default(cuid())
+  userId        String
+  user          User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  keywords      Json
+  replyTemplate String
+  mediaUrls     Json?
+  active        Boolean @default(true)
+  priority      Int     @default(0)
+}

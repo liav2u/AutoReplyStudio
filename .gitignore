@@ -1,0 +1,28 @@
+﻿# Node
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-lock.yaml
+
+# Builds
+dist/
+build/
+.vite/
+.cache/
+coverage/
+
+# Environment
+.env
+.env.*
+
+# IDE
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Prisma
+**/prisma/dev.db
+**/prisma/*.sqlite
+
+# Misc
+*.log
